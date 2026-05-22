@@ -39,11 +39,7 @@ export function DividendDetailTable() {
             let valA: any = a[key as keyof DividendEvent] ?? 0;
             let valB: any = b[key as keyof DividendEvent] ?? 0;
 
-            if (key === 'Book Closure Date') {
-                valA = new Date(valA).getTime();
-                valB = new Date(valB).getTime();
-            }
-
+            // 'Book Closure Date' is in YYYY-MM-DD format, which can be compared as strings directly
             if (valA < valB) return direction === 'asc' ? -1 : 1;
             if (valA > valB) return direction === 'asc' ? 1 : -1;
             return 0;
