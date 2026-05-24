@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useDeferredValue } from 'react';
 import { ArrowUpDown, Briefcase, Search } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import type { Holding } from '../../types';
@@ -25,14 +25,19 @@ export function HoldingsTable({ onSelectScrip }: HoldingsTableProps) {
     const { investment, value, pl, plPercent, activeDividendTotal, scripCount, plWithCashflow, plWithCashflowPercent } = portfolioSummary;
     const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'currentValue', direction: 'desc' });
     const [searchQuery, setSearchQuery] = useState('');
+    const deferredSearchQuery = useDeferredValue(searchQuery);
 
+    // ⚡ Bolt: Use deferred search query to prevent typing lag and extract toLowerCase()
+    // Reduces main thread blocking on input by deferring the heavy list filtering
     const sortedHoldings = useMemo(() => {
         const { key, direction } = sortConfig;
 
         // Filter first
+        // ⚡ Bolt: Hoisted toLowerCase() outside the loop prevents redundant string creations
+        const searchLower = deferredSearchQuery.toLowerCase();
         const filtered = holdings.filter(item =>
-            item.scrip.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (item.companyName && item.companyName.toLowerCase().includes(searchQuery.toLowerCase()))
+            item.scrip.toLowerCase().includes(searchLower) ||
+            (item.companyName && item.companyName.toLowerCase().includes(searchLower))
         );
 
         return [...filtered].sort((a, b) => {
@@ -49,7 +54,7 @@ export function HoldingsTable({ onSelectScrip }: HoldingsTableProps) {
             if (valA > valB) return direction === 'asc' ? 1 : -1;
             return 0;
         });
-    }, [holdings, sortConfig, searchQuery]);
+    }, [holdings, sortConfig, deferredSearchQuery]);
 
     const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const [key, direction] = e.target.value.split(':') as [SortKey, SortDirection];
