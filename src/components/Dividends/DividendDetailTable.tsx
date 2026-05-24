@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useDeferredValue } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { formatCurrency, cn } from '../../lib/utils';
@@ -19,19 +19,24 @@ export function DividendDetailTable() {
     const [useActiveOnly, setUseActiveOnly] = useState(true);
     const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'Book Closure Date', direction: 'desc' });
     const [searchQuery, setSearchQuery] = useState('');
+    const deferredSearchQuery = useDeferredValue(searchQuery);
 
     const baseData = useActiveOnly ? activeDividends : dividendDetails;
 
+    // ⚡ Bolt: Use deferred search query to prevent typing lag and extract toLowerCase()
+    // Reduces main thread blocking on input by deferring the heavy list filtering
     const sortedData = useMemo(() => {
         const { key, direction } = sortConfig;
 
         // If searching, search effectively across all history
-        const dataToFilter = searchQuery ? dividendDetails : baseData;
+        const dataToFilter = deferredSearchQuery ? dividendDetails : baseData;
 
         let filtered = dataToFilter;
-        if (searchQuery) {
+        if (deferredSearchQuery) {
+            // ⚡ Bolt: Hoisted toLowerCase() outside the loop prevents redundant string creations
+            const searchLower = deferredSearchQuery.toLowerCase();
             filtered = dataToFilter.filter(item =>
-                item.Scrip.toLowerCase().includes(searchQuery.toLowerCase())
+                item.Scrip.toLowerCase().includes(searchLower)
             );
         }
 
@@ -48,7 +53,7 @@ export function DividendDetailTable() {
             if (valA > valB) return direction === 'asc' ? 1 : -1;
             return 0;
         });
-    }, [baseData, sortConfig, searchQuery, dividendDetails]);
+    }, [baseData, sortConfig, deferredSearchQuery, dividendDetails]);
 
     const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const [key, direction] = e.target.value.split(':') as [SortKey, SortDirection];
