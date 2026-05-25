@@ -1,4 +1,5 @@
 import { History, Ticket, Gavel, ArrowRightLeft, TrendingUp, TrendingDown, Gift, Coins, ScrollText, Calendar, Activity } from 'lucide-react';
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { usePortfolio } from '../../context/PortfolioContext';
 
@@ -23,11 +24,11 @@ export function TradingHistoryCard() {
     const { tradingHistory, dividendDetails } = state;
 
     // Calculate integrated dividend metrics
-    const totalCashDividend = dividendDetails?.reduce((sum, item) => sum + (item["Dividend Amount"] || 0), 0) || 0;
-    const dividendCount = dividendDetails?.length || 0;
+    const { sections } = useMemo(() => {
+        const totalCashDividend = dividendDetails?.reduce((sum, item) => sum + (item["Dividend Amount"] || 0), 0) || 0;
+        const dividendCount = dividendDetails?.length || 0;
 
-    const getStatsByCategory = () => {
-        if (!tradingHistory) return { market: [], rewards: [] };
+        if (!tradingHistory) return { sections: { market: [], rewards: [] } };
 
         const data = (tradingHistory as any).allTime || tradingHistory;
 
@@ -76,10 +77,9 @@ export function TradingHistoryCard() {
             });
         }
 
-        return { market, rewards };
-    };
+        return { sections: { market, rewards } };
+    }, [tradingHistory, dividendDetails]);
 
-    const sections = getStatsByCategory();
     const hasData = sections.market.length > 0 || sections.rewards.length > 0;
 
     if (!tradingHistory || !hasData) {
