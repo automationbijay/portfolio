@@ -41,3 +41,13 @@ test('getDataSourceUrl should return null for unsupported keys', () => {
 test('getDataSourceUrl should return null for "ask" key which is in type but not in DATA_SOURCES', () => {
     assert.strictEqual(getDataSourceUrl('ask', 'AAPL'), null);
 });
+
+test('getDataSourceUrl should correctly encode symbols with special characters', () => {
+    const symbol = 'ABC#123';
+    const encoded = 'ABC%23123';
+    const url = getDataSourceUrl('merolagani', symbol);
+    assert.ok(url?.includes(encoded));
+    // It will contain # because of the #0 suffix in merolagani source,
+    // but the symbol part should be encoded.
+    assert.ok(!url?.includes('symbol=ABC#123'));
+});
