@@ -18,17 +18,22 @@ export function ScripDetails({ scrip, onBack }: ScripDetailsProps) {
 
     const scripTransactions = useMemo(() => {
         if (!transactionHistory) return [];
-        // ⚡ Bolt: Sorted transactions inside useMemo to prevent sorting on every render
+        // ⚡ Bolt: Schwartzian transform to avoid O(n log n) date parsing during sort
         return transactionHistory
             .filter(t => t.Scrip === scrip)
-            .sort((a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime());
+            .map(t => ({ item: t, time: new Date(t.Date).getTime() }))
+            .sort((a, b) => b.time - a.time)
+            .map(x => x.item);
     }, [transactionHistory, scrip]);
 
     // Get dividends for this scrip
+    // ⚡ Bolt: Schwartzian transform for date sorting
     const scripDividends = useMemo(() =>
-        activeDividends.filter(d => d.Scrip === scrip).sort((a, b) =>
-            new Date(b["Book Closure Date"]).getTime() - new Date(a["Book Closure Date"]).getTime()
-        ),
+        activeDividends
+            .filter(d => d.Scrip === scrip)
+            .map(d => ({ item: d, time: new Date(d["Book Closure Date"]).getTime() }))
+            .sort((a, b) => b.time - a.time)
+            .map(x => x.item),
         [activeDividends, scrip]);
 
     const totalCashDividends = scripDividends.reduce((sum, d) => sum + (d["Dividend Amount"] || 0), 0);
