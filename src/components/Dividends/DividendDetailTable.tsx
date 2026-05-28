@@ -35,14 +35,17 @@ export function DividendDetailTable() {
             );
         }
 
-        return [...filtered].sort((a, b) => {
-            let valA: any = a[key as keyof DividendEvent] ?? 0;
-            let valB: any = b[key as keyof DividendEvent] ?? 0;
+        // ⚡ Bolt: Schwartzian transform for date sorting
+        if (key === 'Book Closure Date') {
+            return filtered
+                .map(item => ({ item, time: new Date(item[key as keyof DividendEvent] as string).getTime() || 0 }))
+                .sort((a, b) => direction === 'asc' ? a.time - b.time : b.time - a.time)
+                .map(x => x.item);
+        }
 
-            if (key === 'Book Closure Date') {
-                valA = new Date(valA).getTime();
-                valB = new Date(valB).getTime();
-            }
+        return [...filtered].sort((a, b) => {
+            const valA: any = a[key as keyof DividendEvent] ?? 0;
+            const valB: any = b[key as keyof DividendEvent] ?? 0;
 
             if (valA < valB) return direction === 'asc' ? -1 : 1;
             if (valA > valB) return direction === 'asc' ? 1 : -1;
