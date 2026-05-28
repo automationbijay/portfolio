@@ -2,34 +2,40 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { getDataSourceUrl, type DataSourceKey } from './data-sources.ts';
 
-test('getDataSourceUrl should return correct URLs for all sources', () => {
-    const symbol = 'AAPL';
+test('getDataSourceUrl should return correct URLs for all sources and handle URL encoding', () => {
+    const symbol = 'NABIL';
+    const specialSymbol = 'NFC & SYMBOL';
 
-    const cases: { key: DataSourceKey; expected: string }[] = [
+    const cases: { key: DataSourceKey; expected: string; testSymbol: string }[] = [
         {
             key: 'merolagani',
+            testSymbol: symbol,
             expected: `https://merolagani.com/CompanyDetail.aspx?symbol=${symbol}#0`
         },
         {
             key: 'sharesansar',
+            testSymbol: symbol,
             expected: `https://www.sharesansar.com/company/${symbol}`
         },
         {
             key: 'nepsealpha',
-            expected: `https://nepsealpha.com/search?q=${symbol}`
+            testSymbol: specialSymbol,
+            expected: `https://nepsealpha.com/search?q=${encodeURIComponent(specialSymbol)}`
         },
         {
             key: 'nepalipaisa',
+            testSymbol: symbol,
             expected: `https://nepalipaisa.com/company/${symbol}`
         },
         {
             key: 'moneymitra',
+            testSymbol: symbol,
             expected: `https://moneymitra.com/login/?next=/guru-mantra/company/${symbol}/`
         }
     ];
 
-    cases.forEach(({ key, expected }) => {
-        assert.strictEqual(getDataSourceUrl(key, symbol), expected, `Failed for key: ${key}`);
+    cases.forEach(({ key, expected, testSymbol }) => {
+        assert.strictEqual(getDataSourceUrl(key, testSymbol), expected, `Failed for key: ${key}`);
     });
 });
 
