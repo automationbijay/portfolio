@@ -434,8 +434,13 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
                 header: true,
                 skipEmptyLines: true,
                 complete: (results) => {
-                    setWaccRawData(results.data);
-                    localStorage.setItem('portfolioWaccRaw', JSON.stringify(results.data));
+                    const sanitizedData = results.data.map((row: any) => {
+                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                        const { Demat, ...rest } = row;
+                        return rest;
+                    });
+                    setWaccRawData(sanitizedData);
+                    localStorage.setItem('portfolioWaccRaw', JSON.stringify(sanitizedData));
                 }
             });
 
@@ -507,7 +512,7 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
 
         } catch (err: unknown) {
             console.error(err);
-            const errorMessage = err instanceof Error ? err.message : "Failed to analyze portfolio. Please try again.";
+            const errorMessage = "Portfolio analysis failed. Please ensure your files are valid Meroshare exports.";
             setState(prev => ({ ...prev, loading: false, error: errorMessage }));
             throw err;
         }
