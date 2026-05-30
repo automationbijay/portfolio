@@ -416,7 +416,7 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
     }, [state.rawAnalysisData, state.ltpData, waccRawData, holdingsRawData, fundamentalsMap, dataMap, state.tradingHistory, state.dailyChanges]);
 
 
-    const uploadData = async (waccFile: File, historyFile: File, holdingsFile?: File, tradeBookFile?: File) => {
+    const uploadData = useCallback(async (waccFile: File, historyFile: File, holdingsFile?: File, tradeBookFile?: File) => {
         if (!navigator.onLine) {
             setState(prev => ({ ...prev, error: "You are offline. Cannot analyze portfolio." }));
             throw new Error("You are offline. Cannot analyze portfolio.");
@@ -511,9 +511,9 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
             setState(prev => ({ ...prev, loading: false, error: errorMessage }));
             throw err;
         }
-    };
+    }, []);
 
-    const reanalysePortfolio = async () => {
+    const reanalysePortfolio = useCallback(async () => {
         const waccCsv = localStorage.getItem('portfolioWaccCSV');
         const historyCsv = localStorage.getItem('portfolioHistoryCSV');
 
@@ -525,28 +525,28 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         const historyFile = new File([historyCsv], "history.csv", { type: "text/csv" });
 
         await uploadData(waccFile, historyFile);
-    };
+    }, [uploadData]);
 
-    const updateBrokerNo = (no: number | null) => {
+    const updateBrokerNo = useCallback((no: number | null) => {
         if (no === null) {
             localStorage.removeItem('portfolioBrokerNo');
         } else {
             localStorage.setItem('portfolioBrokerNo', no.toString());
         }
         setState(prev => ({ ...prev, brokerNo: no }));
-    };
+    }, []);
 
-    const updatePlViewMode = (mode: 'unadjusted' | 'adjusted') => {
+    const updatePlViewMode = useCallback((mode: 'unadjusted' | 'adjusted') => {
         localStorage.setItem('portfolioPlViewMode', mode);
         setState(prev => ({ ...prev, plViewMode: mode }));
-    };
+    }, []);
 
-    const updatePreferredDataSource = (source: 'ask' | 'merolagani' | 'sharesansar' | 'nepsealpha' | 'nepalipaisa' | 'moneymitra') => {
+    const updatePreferredDataSource = useCallback((source: 'ask' | 'merolagani' | 'sharesansar' | 'nepsealpha' | 'nepalipaisa' | 'moneymitra') => {
         localStorage.setItem('portfolioPreferredDataSource', source);
         setState(prev => ({ ...prev, preferredDataSource: source }));
-    };
+    }, []);
 
-    const clearData = () => {
+    const clearData = useCallback(() => {
         localStorage.removeItem('portfolioAnalysis');
         localStorage.removeItem('portfolioWaccRaw');
         localStorage.removeItem('portfolioHoldingsRaw');
@@ -559,15 +559,15 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         localStorage.removeItem('portfolioNepseData');
         localStorage.removeItem('portfolioFundamentals');
 
-        setState({
+        setState(prev => ({
             holdings: [],
             dividendSummary: [],
             dividendDetails: [],
             activeDividends: [],
             portfolioSummary: { investment: 0, value: 0, pl: 0, plPercent: 0, dailyGain: 0, activeDividendTotal: 0, scripCount: 0, plWithCashflow: 0, plWithCashflowPercent: 0 },
-            ltpData: state.ltpData,
-            dailyChanges: state.dailyChanges,
-            nepseData: state.nepseData,
+            ltpData: prev.ltpData,
+            dailyChanges: prev.dailyChanges,
+            nepseData: prev.nepseData,
             loading: false,
             error: null,
             lastUpdated: null,
@@ -577,13 +577,29 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
             brokerNo: null,
             plViewMode: 'unadjusted',
             preferredDataSource: 'ask',
-        });
+            fundamentalAnalysis: undefined,
+        }));
         setWaccRawData([]);
         setHoldingsRawData([]);
-    };
+    }, []);
+
+    const actions = useMemo(() => ({
+        uploadData,
+        reanalysePortfolio,
+        clearData,
+        refreshLtp,
+        updateBrokerNo,
+        updatePlViewMode,
+        updatePreferredDataSource
+    }), [uploadData, reanalysePortfolio, clearData, refreshLtp, updateBrokerNo, updatePlViewMode, updatePreferredDataSource]);
+
+    const contextValue = useMemo(() => ({
+        state,
+        actions
+    }), [state, actions]);
 
     return (
-        <PortfolioContext.Provider value={{ state, actions: { uploadData, reanalysePortfolio, clearData, refreshLtp, updateBrokerNo, updatePlViewMode, updatePreferredDataSource } }}>
+        <PortfolioContext.Provider value={contextValue}>
             {children}
         </PortfolioContext.Provider>
     );
