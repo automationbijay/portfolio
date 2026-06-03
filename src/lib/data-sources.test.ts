@@ -3,28 +3,29 @@ import assert from 'node:assert';
 import { getDataSourceUrl, type DataSourceKey } from './data-sources.ts';
 
 test('getDataSourceUrl should return correct URLs for all sources', () => {
-    const symbol = 'AAPL';
+    const symbol = 'NICA P'; // Symbol with space to test encoding
+    const encodedSymbol = encodeURIComponent(symbol);
 
     const cases: { key: DataSourceKey; expected: string }[] = [
         {
             key: 'merolagani',
-            expected: `https://merolagani.com/CompanyDetail.aspx?symbol=${symbol}#0`
+            expected: `https://merolagani.com/CompanyDetail.aspx?symbol=${encodedSymbol}#0`
         },
         {
             key: 'sharesansar',
-            expected: `https://www.sharesansar.com/company/${symbol}`
+            expected: `https://www.sharesansar.com/company/${encodedSymbol}`
         },
         {
             key: 'nepsealpha',
-            expected: `https://nepsealpha.com/search?q=${symbol}`
+            expected: `https://nepsealpha.com/search?q=${encodedSymbol}`
         },
         {
             key: 'nepalipaisa',
-            expected: `https://nepalipaisa.com/company/${symbol}`
+            expected: `https://nepalipaisa.com/company/${encodedSymbol}`
         },
         {
             key: 'moneymitra',
-            expected: `https://moneymitra.com/login/?next=/guru-mantra/company/${symbol}/`
+            expected: `https://moneymitra.com/login/?next=/guru-mantra/company/${encodedSymbol}/`
         }
     ];
 
