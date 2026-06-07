@@ -73,7 +73,6 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
             if (storedHoldings) setHoldingsRawData(JSON.parse(storedHoldings));
             if (storedLastUpdated) setState(prev => ({ ...prev, lastUpdated: new Date(storedLastUpdated) }));
             if (storedBrokerNo) setState(prev => ({ ...prev, brokerNo: parseInt(storedBrokerNo) }));
-            if (storedBrokerNo) setState(prev => ({ ...prev, brokerNo: parseInt(storedBrokerNo) }));
             const storedPlViewMode = localStorage.getItem('portfolioPlViewMode');
             if (storedPlViewMode === 'unadjusted' || storedPlViewMode === 'adjusted') {
                 setState(prev => ({ ...prev, plViewMode: storedPlViewMode }));
@@ -97,7 +96,7 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         }
         setState(prev => ({ ...prev, loading: true }));
         try {
-            const res = await axios.get(LTP_URL);
+            const res = await axios.get(LTP_URL, { timeout: 10000 });
             const map: Record<string, number> = {};
             const changesMap: Record<string, number> = {};
             const fundamentals: Record<string, any> = {};
@@ -471,7 +470,7 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
                 formData.append('trade_book_details', tradeBookFile);
             }
 
-            const response = await axios.post(WEBHOOK_URL, formData);
+            const response = await axios.post(WEBHOOK_URL, formData, { timeout: 10000 });
             // Handle both legacy array response and new object response with tradingHistory
             let result = [];
             let tradingHistory = null;
@@ -558,6 +557,9 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         localStorage.removeItem('portfolioDailyChanges');
         localStorage.removeItem('portfolioNepseData');
         localStorage.removeItem('portfolioFundamentals');
+        localStorage.removeItem('portfolioBrokerNo');
+        localStorage.removeItem('portfolioTradingHistory');
+        localStorage.removeItem('portfolioPlViewMode');
 
         setState({
             holdings: [],
