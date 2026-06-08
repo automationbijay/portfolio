@@ -41,3 +41,21 @@ test('getDataSourceUrl should return null for unsupported keys', () => {
 test('getDataSourceUrl should return null for "ask" key which is in type but not in DATA_SOURCES', () => {
     assert.strictEqual(getDataSourceUrl('ask', 'AAPL'), null);
 });
+
+test('getDataSourceUrl should correctly encode symbols with special characters', () => {
+    const symbol = 'NICA & Co';
+    const encoded = encodeURIComponent(symbol);
+
+    assert.strictEqual(
+        getDataSourceUrl('merolagani', symbol),
+        `https://merolagani.com/CompanyDetail.aspx?symbol=${encoded}#0`
+    );
+    assert.strictEqual(
+        getDataSourceUrl('sharesansar', symbol),
+        `https://www.sharesansar.com/company/${encoded}`
+    );
+    assert.strictEqual(
+        getDataSourceUrl('nepsealpha', symbol),
+        `https://nepsealpha.com/search?q=${encoded}`
+    );
+});
