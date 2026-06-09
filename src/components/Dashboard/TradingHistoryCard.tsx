@@ -1,4 +1,5 @@
 import { History, Ticket, Gavel, ArrowRightLeft, TrendingUp, TrendingDown, Gift, Coins, ScrollText, Calendar, Activity } from 'lucide-react';
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { usePortfolio } from '../../context/PortfolioContext';
 
@@ -22,11 +23,16 @@ export function TradingHistoryCard() {
     const { state } = usePortfolio();
     const { tradingHistory, dividendDetails } = state;
 
-    // Calculate integrated dividend metrics
-    const totalCashDividend = dividendDetails?.reduce((sum, item) => sum + (item["Dividend Amount"] || 0), 0) || 0;
+    // ⚡ Bolt: Memoize expensive array reduction to calculate total dividends
+    // This prevents recalculating the total on every render unless the dividend details change
+    const totalCashDividend = useMemo(() =>
+        dividendDetails?.reduce((sum, item) => sum + (item["Dividend Amount"] || 0), 0) || 0,
+    [dividendDetails]);
+
     const dividendCount = dividendDetails?.length || 0;
 
-    const getStatsByCategory = () => {
+    // ⚡ Bolt: Memoize the mapping logic for sections to avoid recreating arrays and objects every render
+    const sections = useMemo(() => {
         if (!tradingHistory) return { market: [], rewards: [] };
 
         const data = (tradingHistory as any).allTime || tradingHistory;
@@ -56,11 +62,8 @@ export function TradingHistoryCard() {
             };
         };
 
-        const market = marketMapping
-            .map(m => mapItem(m));
-
-        const rewards = rewardsMapping
-            .map(m => mapItem(m));
+        const market = marketMapping.map(m => mapItem(m));
+        const rewards = rewardsMapping.map(m => mapItem(m));
 
         // Add integrated dividend metrics to rewards
         if (dividendCount > 0) {
@@ -77,9 +80,8 @@ export function TradingHistoryCard() {
         }
 
         return { market, rewards };
-    };
+    }, [tradingHistory, dividendCount, totalCashDividend]);
 
-    const sections = getStatsByCategory();
     const hasData = sections.market.length > 0 || sections.rewards.length > 0;
 
     if (!tradingHistory || !hasData) {
