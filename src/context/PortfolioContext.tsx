@@ -98,13 +98,17 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         setState(prev => ({ ...prev, loading: true }));
         try {
             const res = await axios.get(LTP_URL);
-            const map: Record<string, number> = {};
-            const changesMap: Record<string, number> = {};
-            const fundamentals: Record<string, any> = {};
+            // 🛡️ Sentinel: Use Object.create(null) to prevent Prototype Pollution from external API data
+            const map: Record<string, number> = Object.create(null);
+            const changesMap: Record<string, number> = Object.create(null);
+            const fundamentals: Record<string, any> = Object.create(null);
             const data = res.data["all recent price"] || [];
 
             let nepseEntry: any = null;
             data.forEach((item: any) => {
+                // 🛡️ Sentinel: Skip sensitive keys to prevent Prototype Pollution
+                if (!item.Script || ['__proto__', 'constructor', 'prototype'].includes(item.Script)) return;
+
                 if (item.Script === "NEPSE Index") {
                     // Safe parsing for NEPSE Index fields
                     const priceVal = typeof item.Price === 'string' ? parseFloat(item.Price.replace(/,/g, '')) : item.Price;
@@ -166,11 +170,15 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
 
     // Pre-compute a dictionary for O(1) lookups whenever rawAnalysisData changes
     const dataMap = useMemo(() => {
-        const map: Record<string, any> = {};
+        // 🛡️ Sentinel: Use Object.create(null) to prevent Prototype Pollution from processed data
+        const map: Record<string, any> = Object.create(null);
         if (state.rawAnalysisData && Array.isArray(state.rawAnalysisData)) {
             for (const item of state.rawAnalysisData) {
                 if (item && typeof item === 'object') {
                     for (const key in item) {
+                        // 🛡️ Sentinel: Skip sensitive keys to prevent Prototype Pollution
+                        if (['__proto__', 'constructor', 'prototype'].includes(key)) continue;
+
                         if (map[key] === undefined) {
                             map[key] = item[key];
                         }
