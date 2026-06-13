@@ -40,8 +40,8 @@ export function DividendDetailTable() {
             let valB: any = b[key as keyof DividendEvent] ?? 0;
 
             if (key === 'Book Closure Date') {
-                valA = new Date(valA).getTime();
-                valB = new Date(valB).getTime();
+                valA = Date.parse(valA) || 0;
+                valB = Date.parse(valB) || 0;
             }
 
             if (valA < valB) return direction === 'asc' ? -1 : 1;

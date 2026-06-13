@@ -21,13 +21,13 @@ export function ScripDetails({ scrip, onBack }: ScripDetailsProps) {
         // ⚡ Bolt: Sorted transactions inside useMemo to prevent sorting on every render
         return transactionHistory
             .filter(t => t.Scrip === scrip)
-            .sort((a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime());
+            .sort((a, b) => (Date.parse(b.Date) || 0) - (Date.parse(a.Date) || 0));
     }, [transactionHistory, scrip]);
 
     // Get dividends for this scrip
     const scripDividends = useMemo(() =>
         activeDividends.filter(d => d.Scrip === scrip).sort((a, b) =>
-            new Date(b["Book Closure Date"]).getTime() - new Date(a["Book Closure Date"]).getTime()
+            (Date.parse(b["Book Closure Date"]) || 0) - (Date.parse(a["Book Closure Date"]) || 0)
         ),
         [activeDividends, scrip]);
 
