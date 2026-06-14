@@ -36,13 +36,13 @@ export function DividendDetailTable() {
         }
 
         return [...filtered].sort((a, b) => {
-            let valA: any = a[key as keyof DividendEvent] ?? 0;
-            let valB: any = b[key as keyof DividendEvent] ?? 0;
+            const valA: any = a[key as keyof DividendEvent];
+            const valB: any = b[key as keyof DividendEvent];
 
-            if (key === 'Book Closure Date') {
-                valA = new Date(valA).getTime();
-                valB = new Date(valB).getTime();
-            }
+            // Treat missing or undefined values properly for sorting
+            if (valA == null && valB == null) return 0;
+            if (valA == null) return 1; // Put missing values at the end
+            if (valB == null) return -1;
 
             if (valA < valB) return direction === 'asc' ? -1 : 1;
             if (valA > valB) return direction === 'asc' ? 1 : -1;
