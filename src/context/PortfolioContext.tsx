@@ -427,6 +427,23 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
             throw new Error("Webhook URL is not configured. Please set VITE_WEBHOOK_URL in your environment.");
         }
 
+        // Security: Ensure webhook URL is secure (HTTPS) in production
+        try {
+            const url = new URL(WEBHOOK_URL);
+            if (url.protocol !== 'https:' && !url.hostname.includes('localhost') && !url.hostname.includes('127.0.0.1')) {
+                const secureError = "Insecure Webhook URL: Sensitive financial data must be sent over HTTPS.";
+                setState(prev => ({ ...prev, error: secureError }));
+                throw new Error(secureError);
+            }
+        } catch (e) {
+            if (e instanceof TypeError) {
+                const invalidError = "Invalid Webhook URL configured.";
+                setState(prev => ({ ...prev, error: invalidError }));
+                throw new Error(invalidError);
+            }
+            throw e;
+        }
+
         setState(prev => ({ ...prev, loading: true, error: null }));
 
         try {
