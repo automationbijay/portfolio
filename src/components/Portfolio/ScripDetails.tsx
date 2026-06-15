@@ -31,7 +31,10 @@ export function ScripDetails({ scrip, onBack }: ScripDetailsProps) {
         ),
         [activeDividends, scrip]);
 
-    const totalCashDividends = scripDividends.reduce((sum, d) => sum + (d["Dividend Amount"] || 0), 0);
+    const totalCashDividends = useMemo(() =>
+        scripDividends.reduce((sum, d) => sum + (d["Dividend Amount"] || 0), 0),
+        [scripDividends]
+    );
 
     // Get value history from LTP data (mock/active)
     const ltp = ltpData[scrip] || holding?.ltp || 0;
