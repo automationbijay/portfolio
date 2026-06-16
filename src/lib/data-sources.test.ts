@@ -41,3 +41,9 @@ test('getDataSourceUrl should return null for unsupported keys', () => {
 test('getDataSourceUrl should return null for "ask" key which is in type but not in DATA_SOURCES', () => {
     assert.strictEqual(getDataSourceUrl('ask', 'AAPL'), null);
 });
+
+test('getDataSourceUrl should encode symbols', () => {
+    const symbol = 'A B C';
+    const encoded = encodeURIComponent(symbol);
+    assert.ok(getDataSourceUrl('merolagani', symbol)?.includes(encoded));
+});

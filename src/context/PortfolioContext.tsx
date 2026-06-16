@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import axios from 'axios';
 import Papa from 'papaparse';
 import type { PortfolioContextValue, PortfolioState, Holding, WebhookHolding } from '../types';
+import type { DataSourceKey } from '../lib/data-sources';
 
 const WEBHOOK_URL = import.meta.env.VITE_WEBHOOK_URL;
 const LTP_URL = 'https://ltp-ashen.vercel.app/ltp.json';
@@ -72,14 +73,19 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
             if (storedWacc) setWaccRawData(JSON.parse(storedWacc));
             if (storedHoldings) setHoldingsRawData(JSON.parse(storedHoldings));
             if (storedLastUpdated) setState(prev => ({ ...prev, lastUpdated: new Date(storedLastUpdated) }));
-            if (storedBrokerNo) setState(prev => ({ ...prev, brokerNo: parseInt(storedBrokerNo) }));
-            if (storedBrokerNo) setState(prev => ({ ...prev, brokerNo: parseInt(storedBrokerNo) }));
+            if (storedBrokerNo) {
+                const brokerNo = parseInt(storedBrokerNo);
+                if (!isNaN(brokerNo) && brokerNo >= 1 && brokerNo <= 100) {
+                    setState(prev => ({ ...prev, brokerNo }));
+                }
+            }
             const storedPlViewMode = localStorage.getItem('portfolioPlViewMode');
             if (storedPlViewMode === 'unadjusted' || storedPlViewMode === 'adjusted') {
                 setState(prev => ({ ...prev, plViewMode: storedPlViewMode }));
             }
-            if (storedDataSource) {
-                setState(prev => ({ ...prev, preferredDataSource: storedDataSource as any }));
+            const VALID_DATA_SOURCES: DataSourceKey[] = ['merolagani', 'sharesansar', 'nepsealpha', 'nepalipaisa', 'moneymitra', 'ask'];
+            if (storedDataSource && VALID_DATA_SOURCES.includes(storedDataSource as DataSourceKey)) {
+                setState(prev => ({ ...prev, preferredDataSource: storedDataSource as DataSourceKey }));
             }
             if (storedLtpData) setState(prev => ({ ...prev, ltpData: JSON.parse(storedLtpData) }));
             if (storedDailyChanges) setState(prev => ({ ...prev, dailyChanges: JSON.parse(storedDailyChanges) }));
@@ -425,6 +431,11 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         if (!WEBHOOK_URL) {
             setState(prev => ({ ...prev, error: "Webhook URL is not configured. Please set VITE_WEBHOOK_URL in your environment." }));
             throw new Error("Webhook URL is not configured. Please set VITE_WEBHOOK_URL in your environment.");
+        }
+
+        if (!WEBHOOK_URL.startsWith('https://')) {
+            setState(prev => ({ ...prev, error: "Insecure Webhook URL. Please use HTTPS for security." }));
+            throw new Error("Insecure Webhook URL. Please use HTTPS for security.");
         }
 
         setState(prev => ({ ...prev, loading: true, error: null }));
