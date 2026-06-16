@@ -36,5 +36,7 @@ export const DATA_SOURCES: DataSource[] = [
 
 export const getDataSourceUrl = (key: DataSourceKey, symbol: string): string | null => {
     const source = DATA_SOURCES.find(s => s.key === key);
-    return source ? source.url(symbol) : null;
+    // Sanitize symbol to prevent URL injection
+    const sanitizedSymbol = encodeURIComponent(symbol);
+    return source ? source.url(sanitizedSymbol) : null;
 };
