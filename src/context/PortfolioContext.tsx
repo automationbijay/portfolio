@@ -97,7 +97,7 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         }
         setState(prev => ({ ...prev, loading: true }));
         try {
-            const res = await axios.get(LTP_URL);
+            const res = await axios.get(LTP_URL, { timeout: 15000 });
             const map: Record<string, number> = {};
             const changesMap: Record<string, number> = {};
             const fundamentals: Record<string, any> = {};
@@ -471,7 +471,7 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
                 formData.append('trade_book_details', tradeBookFile);
             }
 
-            const response = await axios.post(WEBHOOK_URL, formData);
+            const response = await axios.post(WEBHOOK_URL, formData, { timeout: 60000 });
             // Handle both legacy array response and new object response with tradingHistory
             let result = [];
             let tradingHistory = null;
