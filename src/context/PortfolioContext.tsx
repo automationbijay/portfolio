@@ -73,7 +73,6 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
             if (storedHoldings) setHoldingsRawData(JSON.parse(storedHoldings));
             if (storedLastUpdated) setState(prev => ({ ...prev, lastUpdated: new Date(storedLastUpdated) }));
             if (storedBrokerNo) setState(prev => ({ ...prev, brokerNo: parseInt(storedBrokerNo) }));
-            if (storedBrokerNo) setState(prev => ({ ...prev, brokerNo: parseInt(storedBrokerNo) }));
             const storedPlViewMode = localStorage.getItem('portfolioPlViewMode');
             if (storedPlViewMode === 'unadjusted' || storedPlViewMode === 'adjusted') {
                 setState(prev => ({ ...prev, plViewMode: storedPlViewMode }));
@@ -97,7 +96,7 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         }
         setState(prev => ({ ...prev, loading: true }));
         try {
-            const res = await axios.get(LTP_URL);
+            const res = await axios.get(LTP_URL, { timeout: 10000 });
             const map: Record<string, number> = {};
             const changesMap: Record<string, number> = {};
             const fundamentals: Record<string, any> = {};
@@ -434,8 +433,13 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
                 header: true,
                 skipEmptyLines: true,
                 complete: (results) => {
-                    setWaccRawData(results.data);
-                    localStorage.setItem('portfolioWaccRaw', JSON.stringify(results.data));
+                    // Security: Sanitize sensitive PII (Demat number) before storing locally
+                    const sanitizedData = results.data.map((row: any) => {
+                        const { Demat, ...rest } = row;
+                        return rest;
+                    });
+                    setWaccRawData(sanitizedData);
+                    localStorage.setItem('portfolioWaccRaw', JSON.stringify(sanitizedData));
                 }
             });
 
@@ -471,7 +475,7 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
                 formData.append('trade_book_details', tradeBookFile);
             }
 
-            const response = await axios.post(WEBHOOK_URL, formData);
+            const response = await axios.post(WEBHOOK_URL, formData, { timeout: 30000 });
             // Handle both legacy array response and new object response with tradingHistory
             let result = [];
             let tradingHistory = null;
@@ -528,6 +532,12 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
     };
 
     const updateBrokerNo = (no: number | null) => {
+        // Security: Validate broker number (1-100)
+        if (no !== null && (isNaN(no) || no < 1 || no > 100)) {
+            console.error("Invalid broker number", no);
+            return;
+        }
+
         if (no === null) {
             localStorage.removeItem('portfolioBrokerNo');
         } else {
