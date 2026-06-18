@@ -9,13 +9,18 @@ interface NepseEntry {
 }
 
 async function fetchNepseData(): Promise<NepseEntry | null> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
     try {
-        const response = await fetch(LTP_URL);
+        const response = await fetch(LTP_URL, { signal: controller.signal });
+        clearTimeout(timeoutId);
         const json = await response.json();
         const data = json["all recent price"] || [];
 
         return data.find((item: any) => item.Script === "NEPSE Index") as NepseEntry || null;
     } catch (error) {
+        clearTimeout(timeoutId);
         console.error("Failed to fetch NEPSE data:", error);
         return null;
     }
