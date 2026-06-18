@@ -19,15 +19,17 @@ export function ScripDetails({ scrip, onBack }: ScripDetailsProps) {
     const scripTransactions = useMemo(() => {
         if (!transactionHistory) return [];
         // ⚡ Bolt: Sorted transactions inside useMemo to prevent sorting on every render
+        // ⚡ Bolt: Compare date strings directly instead of creating Date objects
         return transactionHistory
             .filter(t => t.Scrip === scrip)
-            .sort((a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime());
+            .sort((a, b) => a.Date < b.Date ? 1 : a.Date > b.Date ? -1 : 0);
     }, [transactionHistory, scrip]);
 
     // Get dividends for this scrip
     const scripDividends = useMemo(() =>
+        // ⚡ Bolt: Compare date strings directly instead of creating Date objects
         activeDividends.filter(d => d.Scrip === scrip).sort((a, b) =>
-            new Date(b["Book Closure Date"]).getTime() - new Date(a["Book Closure Date"]).getTime()
+            a["Book Closure Date"] < b["Book Closure Date"] ? 1 : a["Book Closure Date"] > b["Book Closure Date"] ? -1 : 0
         ),
         [activeDividends, scrip]);
 

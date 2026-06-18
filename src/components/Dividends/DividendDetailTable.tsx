@@ -39,9 +39,11 @@ export function DividendDetailTable() {
             let valA: any = a[key as keyof DividendEvent] ?? 0;
             let valB: any = b[key as keyof DividendEvent] ?? 0;
 
+            // ⚡ Bolt: No longer instantiating Date objects for string comparisons
+            // Coerce fallback 0 to string '0' so string comparison works correctly
             if (key === 'Book Closure Date') {
-                valA = new Date(valA).getTime();
-                valB = new Date(valB).getTime();
+                valA = valA === 0 ? '0' : String(valA);
+                valB = valB === 0 ? '0' : String(valB);
             }
 
             if (valA < valB) return direction === 'asc' ? -1 : 1;
