@@ -73,7 +73,6 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
             if (storedHoldings) setHoldingsRawData(JSON.parse(storedHoldings));
             if (storedLastUpdated) setState(prev => ({ ...prev, lastUpdated: new Date(storedLastUpdated) }));
             if (storedBrokerNo) setState(prev => ({ ...prev, brokerNo: parseInt(storedBrokerNo) }));
-            if (storedBrokerNo) setState(prev => ({ ...prev, brokerNo: parseInt(storedBrokerNo) }));
             const storedPlViewMode = localStorage.getItem('portfolioPlViewMode');
             if (storedPlViewMode === 'unadjusted' || storedPlViewMode === 'adjusted') {
                 setState(prev => ({ ...prev, plViewMode: storedPlViewMode }));
@@ -547,6 +546,8 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
     };
 
     const clearData = () => {
+        // SECURITY: Ensure all sensitive user data and preferences are thoroughly cleared
+        // to prevent data leakage and ensure a clean session for the next user or state.
         localStorage.removeItem('portfolioAnalysis');
         localStorage.removeItem('portfolioWaccRaw');
         localStorage.removeItem('portfolioHoldingsRaw');
@@ -558,6 +559,9 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         localStorage.removeItem('portfolioDailyChanges');
         localStorage.removeItem('portfolioNepseData');
         localStorage.removeItem('portfolioFundamentals');
+        localStorage.removeItem('portfolioBrokerNo');
+        localStorage.removeItem('portfolioPlViewMode');
+        localStorage.removeItem('portfolioTradingHistory');
 
         setState({
             holdings: [],
