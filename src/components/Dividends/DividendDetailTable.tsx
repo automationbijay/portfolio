@@ -30,8 +30,9 @@ export function DividendDetailTable() {
 
         let filtered = dataToFilter;
         if (searchQuery) {
+            const lowerQuery = searchQuery.toLowerCase();
             filtered = dataToFilter.filter(item =>
-                item.Scrip.toLowerCase().includes(searchQuery.toLowerCase())
+                item.Scrip.toLowerCase().includes(lowerQuery)
             );
         }
 
