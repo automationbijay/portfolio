@@ -30,9 +30,10 @@ export function HoldingsTable({ onSelectScrip }: HoldingsTableProps) {
         const { key, direction } = sortConfig;
 
         // Filter first
+        const lowerQuery = searchQuery.toLowerCase();
         const filtered = holdings.filter(item =>
-            item.scrip.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (item.companyName && item.companyName.toLowerCase().includes(searchQuery.toLowerCase()))
+            item.scrip.toLowerCase().includes(lowerQuery) ||
+            (item.companyName && item.companyName.toLowerCase().includes(lowerQuery))
         );
 
         return [...filtered].sort((a, b) => {
