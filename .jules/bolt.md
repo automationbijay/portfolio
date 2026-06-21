@@ -4,3 +4,6 @@
 ## 2026-05-20 - Inline Array Sorting in Render
 **Learning:** Arrays being duplicated and sorted inside the JSX render path using `[...arr].sort()` is a common performance anti-pattern. This is especially expensive when the sort function involves object creation, like `new Date()`.
 **Action:** When inspecting components, look for inline array mutations/sorts in JSX. Move these into existing `useMemo` blocks or create new ones to prevent O(N log N) work on every render.
+## 2026-06-21 - Memoization in TradingHistoryCard
+**Learning:** Found array generation and metric calculations happening on every render in TradingHistoryCard (`totalCashDividend`, `dividendCount`, `getStatsByCategory`).
+**Action:** When finding complex `.map()`, `.reduce()`, or function wrappers creating objects inside the render scope, use `useMemo` to prevent recreation on every render pass.
