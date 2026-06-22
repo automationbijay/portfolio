@@ -1,6 +1,3 @@
-## 2026-04-29 - Memoization in Dashboard Charts
-**Learning:** Found an opportunity to use useMemo in React to prevent recalculating array operations and sorts for UI charts that only need to recalculate when the specific list changes.
-**Action:** Next time looking for optimization, verify if we have data transformations (like map, sort, reduce) happening in render body and wrap them in useMemo.
-## 2026-05-20 - Inline Array Sorting in Render
-**Learning:** Arrays being duplicated and sorted inside the JSX render path using `[...arr].sort()` is a common performance anti-pattern. This is especially expensive when the sort function involves object creation, like `new Date()`.
-**Action:** When inspecting components, look for inline array mutations/sorts in JSX. Move these into existing `useMemo` blocks or create new ones to prevent O(N log N) work on every render.
+## 2023-10-25 - Code splitting in a React Vite project
+**Learning:** Large React view components imported synchronously can bloat the main bundle size. The `vite build` process generated a chunk exceeding 700KB.
+**Action:** Use `React.lazy` and `React.Suspense` to code-split routes (Dashboard, Portfolio, etc.), significantly reducing the main bundle size (to ~300KB) and improving TTI.
