@@ -35,14 +35,20 @@ export function DividendDetailTable() {
             );
         }
 
-        return [...filtered].sort((a, b) => {
-            let valA: any = a[key as keyof DividendEvent] ?? 0;
-            let valB: any = b[key as keyof DividendEvent] ?? 0;
+        // ⚡ Bolt: Schwartzian transform to prevent O(N log N) Date object creations
+        if (key === 'Book Closure Date') {
+            return filtered
+                .map(item => ({
+                    item,
+                    time: new Date(item['Book Closure Date'] as string || 0).getTime()
+                }))
+                .sort((a, b) => direction === 'asc' ? a.time - b.time : b.time - a.time)
+                .map(({ item }) => item);
+        }
 
-            if (key === 'Book Closure Date') {
-                valA = new Date(valA).getTime();
-                valB = new Date(valB).getTime();
-            }
+        return [...filtered].sort((a, b) => {
+            const valA = (a[key as keyof DividendEvent] ?? 0) as string | number;
+            const valB = (b[key as keyof DividendEvent] ?? 0) as string | number;
 
             if (valA < valB) return direction === 'asc' ? -1 : 1;
             if (valA > valB) return direction === 'asc' ? 1 : -1;
@@ -54,6 +60,9 @@ export function DividendDetailTable() {
         const [key, direction] = e.target.value.split(':') as [SortKey, SortDirection];
         setSortConfig({ key, direction });
     };
+
+    const totalHistorical = useMemo(() => dividendDetails.reduce((acc, curr) => acc + (curr["Dividend Amount"] || 0), 0), [dividendDetails]);
+    const totalCurrent = useMemo(() => activeDividends.reduce((acc, curr) => acc + (curr["Dividend Amount"] || 0), 0), [activeDividends]);
 
     if (!baseData || baseData.length === 0) {
         // If we are showing "Active Only" and it's empty, but we have historical data, show the filter toggle along with "No records"
@@ -88,9 +97,6 @@ export function DividendDetailTable() {
             </div>
         );
     }
-
-    const totalHistorical = useMemo(() => dividendDetails.reduce((acc, curr) => acc + (curr["Dividend Amount"] || 0), 0), [dividendDetails]);
-    const totalCurrent = useMemo(() => activeDividends.reduce((acc, curr) => acc + (curr["Dividend Amount"] || 0), 0), [activeDividends]);
 
     return (
         <div className="space-y-6 pb-8 text-foreground">
