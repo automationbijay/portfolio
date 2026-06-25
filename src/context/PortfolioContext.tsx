@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 import axios from 'axios';
 import Papa from 'papaparse';
+
+// Set global axios timeout to prevent resource exhaustion (DoS)
+axios.defaults.timeout = 10000; // 10 seconds
 import type { PortfolioContextValue, PortfolioState, Holding, WebhookHolding } from '../types';
 
 const WEBHOOK_URL = import.meta.env.VITE_WEBHOOK_URL;
