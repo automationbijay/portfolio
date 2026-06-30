@@ -4,3 +4,4 @@
 ## 2026-05-20 - Inline Array Sorting in Render
 **Learning:** Arrays being duplicated and sorted inside the JSX render path using `[...arr].sort()` is a common performance anti-pattern. This is especially expensive when the sort function involves object creation, like `new Date()`.
 **Action:** When inspecting components, look for inline array mutations/sorts in JSX. Move these into existing `useMemo` blocks or create new ones to prevent O(N log N) work on every render.
+## 2026-05-30 - Debouncing Search Inputs\n**Learning:** Search queries implemented using `onChange` that trigger immediate filtering and sorting (O(N log N)) of large data arrays on every keystroke cause UI freeze.\n**Action:** Use a 300ms `useEffect` debounce with a local `inputValue` state for the input, and delay updating the actual `searchQuery` state used for filtering.

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { formatCurrency, cn } from '../../lib/utils';
@@ -18,7 +18,16 @@ export function DividendDetailTable() {
     const { state: { dividendDetails, activeDividends } } = usePortfolio();
     const [useActiveOnly, setUseActiveOnly] = useState(true);
     const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'Book Closure Date', direction: 'desc' });
+    const [inputValue, setInputValue] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
+
+    // ⚡ Bolt: Debounce search input to prevent expensive array filtering and sorting on every keystroke
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            setSearchQuery(inputValue);
+        }, 300);
+        return () => clearTimeout(timeoutId);
+    }, [inputValue]);
 
     const baseData = useActiveOnly ? activeDividends : dividendDetails;
 
@@ -137,8 +146,8 @@ export function DividendDetailTable() {
                             type="text"
                             placeholder="Search scrip..."
                             className="bg-card/50 backdrop-blur-sm border border-border/40 rounded-xl pl-9 pr-4 py-2 text-xs font-bold text-foreground focus:outline-none focus:border-primary/50 w-full sm:w-40 placeholder:text-muted-foreground/50 transition-all focus:w-full sm:focus:w-48 shadow-sm"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
                         />
                     </div>
                     <div className="relative">
