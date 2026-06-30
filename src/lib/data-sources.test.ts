@@ -33,6 +33,38 @@ test('getDataSourceUrl should return correct URLs for all sources', () => {
     });
 });
 
+test('getDataSourceUrl should encode symbols with special characters', () => {
+    const symbol = 'NICA & CO';
+    const encodedSymbol = encodeURIComponent(symbol);
+
+    const cases: { key: DataSourceKey; expected: string }[] = [
+        {
+            key: 'merolagani',
+            expected: `https://merolagani.com/CompanyDetail.aspx?symbol=${encodedSymbol}#0`
+        },
+        {
+            key: 'sharesansar',
+            expected: `https://www.sharesansar.com/company/${encodedSymbol}`
+        },
+        {
+            key: 'nepsealpha',
+            expected: `https://nepsealpha.com/search?q=${encodedSymbol}`
+        },
+        {
+            key: 'nepalipaisa',
+            expected: `https://nepalipaisa.com/company/${encodedSymbol}`
+        },
+        {
+            key: 'moneymitra',
+            expected: `https://moneymitra.com/login/?next=/guru-mantra/company/${encodedSymbol}/`
+        }
+    ];
+
+    cases.forEach(({ key, expected }) => {
+        assert.strictEqual(getDataSourceUrl(key, symbol), expected, `Encoding failed for key: ${key}`);
+    });
+});
+
 test('getDataSourceUrl should return null for unsupported keys', () => {
     // @ts-expect-error Testing invalid runtime input
     assert.strictEqual(getDataSourceUrl('unsupported', 'AAPL'), null);
