@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ArrowUpDown, Briefcase, Search } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import type { Holding } from '../../types';
@@ -24,7 +24,16 @@ export function HoldingsTable({ onSelectScrip }: HoldingsTableProps) {
     const { state, state: { holdings, portfolioSummary } } = usePortfolio();
     const { investment, value, pl, plPercent, activeDividendTotal, scripCount, plWithCashflow, plWithCashflowPercent } = portfolioSummary;
     const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'currentValue', direction: 'desc' });
+    const [inputValue, setInputValue] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
+
+    // ⚡ Bolt: Debounce search input to prevent expensive array filtering and sorting on every keystroke
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            setSearchQuery(inputValue);
+        }, 300);
+        return () => clearTimeout(timeoutId);
+    }, [inputValue]);
 
     const sortedHoldings = useMemo(() => {
         const { key, direction } = sortConfig;
@@ -139,8 +148,8 @@ export function HoldingsTable({ onSelectScrip }: HoldingsTableProps) {
                             type="text"
                             placeholder="Search company or scrip..."
                             className="bg-card/50 backdrop-blur-sm border border-border/40 rounded-xl pl-9 pr-4 py-2 text-xs font-bold text-foreground focus:outline-none focus:border-primary/50 w-full sm:w-64 placeholder:text-muted-foreground/50 transition-all focus:w-full sm:focus:w-72 shadow-sm"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
                         />
                     </div>
                     <div className="relative">
