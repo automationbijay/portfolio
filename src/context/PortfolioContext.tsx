@@ -558,6 +558,9 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
         localStorage.removeItem('portfolioDailyChanges');
         localStorage.removeItem('portfolioNepseData');
         localStorage.removeItem('portfolioFundamentals');
+        localStorage.removeItem('portfolioBrokerNo');
+        localStorage.removeItem('portfolioTradingHistory');
+        localStorage.removeItem('portfolioPlViewMode');
 
         setState({
             holdings: [],
