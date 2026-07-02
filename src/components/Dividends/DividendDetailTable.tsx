@@ -35,14 +35,17 @@ export function DividendDetailTable() {
             );
         }
 
+        // ⚡ Bolt: Use Schwartzian transform (decorate-sort-undecorate) to parse dates O(N) instead of O(N log N)
+        if (key === 'Book Closure Date') {
+            return filtered
+                .map(item => ({ item, time: new Date(item[key as keyof DividendEvent] as string).getTime() || 0 }))
+                .sort((a, b) => direction === 'asc' ? a.time - b.time : b.time - a.time)
+                .map(obj => obj.item);
+        }
+
         return [...filtered].sort((a, b) => {
             let valA: any = a[key as keyof DividendEvent] ?? 0;
             let valB: any = b[key as keyof DividendEvent] ?? 0;
-
-            if (key === 'Book Closure Date') {
-                valA = new Date(valA).getTime();
-                valB = new Date(valB).getTime();
-            }
 
             if (valA < valB) return direction === 'asc' ? -1 : 1;
             if (valA > valB) return direction === 'asc' ? 1 : -1;
