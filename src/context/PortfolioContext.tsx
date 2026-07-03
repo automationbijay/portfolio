@@ -105,6 +105,9 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
 
             let nepseEntry: any = null;
             data.forEach((item: any) => {
+                // Security: Prevent prototype pollution from external market data
+                if (!item.Script || item.Script === '__proto__' || item.Script === 'constructor' || item.Script === 'prototype') return;
+
                 if (item.Script === "NEPSE Index") {
                     // Safe parsing for NEPSE Index fields
                     const priceVal = typeof item.Price === 'string' ? parseFloat(item.Price.replace(/,/g, '')) : item.Price;
@@ -171,6 +174,9 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
             for (const item of state.rawAnalysisData) {
                 if (item && typeof item === 'object') {
                     for (const key in item) {
+                        // Security: Prevent prototype pollution from external analysis data
+                        if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+
                         if (map[key] === undefined) {
                             map[key] = item[key];
                         }
