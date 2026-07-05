@@ -33,6 +33,24 @@ test('getDataSourceUrl should return correct URLs for all sources', () => {
     });
 });
 
+test('getDataSourceUrl should handle special characters correctly', () => {
+    const symbol = 'AAPL & CO';
+    const encoded = encodeURIComponent(symbol);
+
+    assert.strictEqual(
+        getDataSourceUrl('merolagani', symbol),
+        `https://merolagani.com/CompanyDetail.aspx?symbol=${encoded}#0`
+    );
+    assert.strictEqual(
+        getDataSourceUrl('sharesansar', symbol),
+        `https://www.sharesansar.com/company/${encoded}`
+    );
+    assert.strictEqual(
+        getDataSourceUrl('nepsealpha', symbol),
+        `https://nepsealpha.com/search?q=${encoded}`
+    );
+});
+
 test('getDataSourceUrl should return null for unsupported keys', () => {
     // @ts-expect-error Testing invalid runtime input
     assert.strictEqual(getDataSourceUrl('unsupported', 'AAPL'), null);
