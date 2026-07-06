@@ -1,6 +1,3 @@
-## 2026-04-29 - Memoization in Dashboard Charts
-**Learning:** Found an opportunity to use useMemo in React to prevent recalculating array operations and sorts for UI charts that only need to recalculate when the specific list changes.
-**Action:** Next time looking for optimization, verify if we have data transformations (like map, sort, reduce) happening in render body and wrap them in useMemo.
-## 2026-05-20 - Inline Array Sorting in Render
-**Learning:** Arrays being duplicated and sorted inside the JSX render path using `[...arr].sort()` is a common performance anti-pattern. This is especially expensive when the sort function involves object creation, like `new Date()`.
-**Action:** When inspecting components, look for inline array mutations/sorts in JSX. Move these into existing `useMemo` blocks or create new ones to prevent O(N log N) work on every render.
+## 2024-05-19 - React Anti-Patterns in List Rendering
+**Learning:** Found typical performance bottlenecks in React list rendering - particularly using array indices (`idx`) for the `key` prop, which forces React to unmount and remount components unnecessarily during reorders (like sorting and filtering). Also, redundant method calls (like `.toLowerCase()`) were being evaluated on every item in `.filter()` loops instead of being hoisted.
+**Action:** Always check `.map()` calls for stable identity `key` props, and ensure expensive or repetitive calculations are hoisted outside of array operations like `.map()`, `.filter()`, and `.sort()`.

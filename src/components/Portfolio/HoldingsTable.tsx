@@ -30,9 +30,12 @@ export function HoldingsTable({ onSelectScrip }: HoldingsTableProps) {
         const { key, direction } = sortConfig;
 
         // Filter first
+        // ⚡ Bolt: Hoist lowercase conversion outside the filter loop to prevent
+        // redundant string allocations on every iteration (O(1) instead of O(n) conversions).
+        const lowerSearchQuery = searchQuery.toLowerCase();
         const filtered = holdings.filter(item =>
-            item.scrip.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (item.companyName && item.companyName.toLowerCase().includes(searchQuery.toLowerCase()))
+            item.scrip.toLowerCase().includes(lowerSearchQuery) ||
+            (item.companyName && item.companyName.toLowerCase().includes(lowerSearchQuery))
         );
 
         return [...filtered].sort((a, b) => {
@@ -166,8 +169,11 @@ export function HoldingsTable({ onSelectScrip }: HoldingsTableProps) {
             </div>
 
             <div className="grid grid-cols-1 gap-6">
-                {sortedHoldings.map((item, idx) => (
-                    <Card key={idx} className="overflow-hidden border-none bg-gradient-to-br from-primary/5 via-card to-background shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] group/card">
+                {/* ⚡ Bolt: Use stable identity key (item.scrip) instead of array index.
+                    This prevents unnecessary DOM unmounting/remounting during sorting and filtering,
+                    reducing re-renders and improving list update performance. */}
+                {sortedHoldings.map((item) => (
+                    <Card key={item.scrip} className="overflow-hidden border-none bg-gradient-to-br from-primary/5 via-card to-background shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] group/card">
                         <CardContent className="p-0">
                             <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x border-border/40">
                                 {/* Scrip Info */}
