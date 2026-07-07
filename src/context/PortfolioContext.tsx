@@ -79,7 +79,10 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
                 setState(prev => ({ ...prev, plViewMode: storedPlViewMode }));
             }
             if (storedDataSource) {
-                setState(prev => ({ ...prev, preferredDataSource: storedDataSource as any }));
+                const validSources = ['merolagani', 'sharesansar', 'nepsealpha', 'nepalipaisa', 'moneymitra', 'ask'];
+                if (validSources.includes(storedDataSource)) {
+                    setState(prev => ({ ...prev, preferredDataSource: storedDataSource as any }));
+                }
             }
             if (storedLtpData) setState(prev => ({ ...prev, ltpData: JSON.parse(storedLtpData) }));
             if (storedDailyChanges) setState(prev => ({ ...prev, dailyChanges: JSON.parse(storedDailyChanges) }));
@@ -105,6 +108,11 @@ export const PortfolioProvider: React.FC<PortfolioProviderProps> = ({ children }
 
             let nepseEntry: any = null;
             data.forEach((item: any) => {
+                // Security: Prevent prototype pollution
+                if (!item.Script || item.Script === '__proto__' || item.Script === 'constructor') {
+                    return;
+                }
+
                 if (item.Script === "NEPSE Index") {
                     // Safe parsing for NEPSE Index fields
                     const priceVal = typeof item.Price === 'string' ? parseFloat(item.Price.replace(/,/g, '')) : item.Price;
