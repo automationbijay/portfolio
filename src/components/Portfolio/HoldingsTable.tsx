@@ -62,7 +62,8 @@ export function HoldingsTable({ onSelectScrip }: HoldingsTableProps) {
         if (state.preferredDataSource && state.preferredDataSource !== 'ask') {
             const url = getDataSourceUrl(state.preferredDataSource, symbol);
             if (url) {
-                window.open(url, '_blank');
+                // Security: Prevent the new window from accessing the opener's window object (Tabnabbing)
+                window.open(url, '_blank', 'noopener,noreferrer');
                 return;
             }
         }
